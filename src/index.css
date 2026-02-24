@@ -21,7 +21,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Noise texture overlay */
+/* Noise texture overlay - Skill spec: 0.05 opacity via feTurbulence */
 body::before {
   content: '';
   position: fixed;
@@ -35,7 +35,7 @@ body::before {
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
 }
 
-/* Smooth scrolling */
+/* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -44,11 +44,20 @@ body::before {
   body::before {
     display: none;
   }
+
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
-/* Button base styles */
+/* Button styles - Skill spec: scale(1.03) with cubic-bezier(0.25, 0.46, 0.45, 0.94) */
 .btn-primary {
-  @apply relative overflow-hidden px-8 py-4 rounded-4xl font-semibold transition-all duration-300 ease-out;
+  @apply relative overflow-hidden px-8 py-4 rounded-4xl font-semibold;
+  transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+              color 0.3s ease,
+              background-color 0.3s ease;
   transform: scale(1);
 }
 
@@ -60,13 +69,30 @@ body::before {
   transform: scale(0.98);
 }
 
-/* Link hover effects */
+/* Sliding background span for buttons */
+.btn-primary::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  transform: translateX(-100%);
+  transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  z-index: 0;
+}
+
+.btn-primary:hover::before {
+  transform: translateX(0);
+}
+
+/* Link hover - Skill spec: translateY(-1px) lift */
 a {
   @apply transition-all duration-200;
 }
 
-a:hover {
-  @apply -translate-y-0.5;
+a:not(.btn-primary):hover {
+  transform: translateY(-1px);
 }
 
 /* Gradient text */
@@ -75,19 +101,6 @@ a:hover {
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
-}
-
-/* Scroll animations */
-.fade-in {
-  opacity: 0;
-  transform: translateY(40px);
-  transition: opacity 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94), 
-              transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-}
-
-.fade-in.visible {
-  opacity: 1;
-  transform: translateY(0);
 }
 
 /* Custom scrollbar */
@@ -106,4 +119,59 @@ a:hover {
 
 ::-webkit-scrollbar-thumb:hover {
   background: #CC5833;
+}
+
+/* Focus states for accessibility */
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid #CC5833;
+  outline-offset: 2px;
+}
+
+/* Selection color */
+::selection {
+  background-color: #CC5833;
+  color: #F2F0E9;
+}
+
+/* Font classes */
+.font-heading {
+  font-family: 'Playfair Display', serif;
+}
+
+.font-drama {
+  font-family: 'Playfair Display', serif;
+}
+
+/* Rounded utility - Skill spec: rounded-[2rem] to rounded-[3rem] */
+.rounded-5xl {
+  border-radius: 2.5rem;
+}
+
+.rounded-4xl {
+  border-radius: 2rem;
+}
+
+/* Sticky card positioning for Protocol */
+.sticky-card {
+  position: sticky;
+  top: 100px;
+}
+
+/* Ensure cards don't overlap incorrectly on mobile */
+@media (max-width: 768px) {
+  .sticky-card {
+    position: relative;
+    top: 0;
+  }
+}
+
+/* Hide scrollbar during scroll animations */
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
 }
